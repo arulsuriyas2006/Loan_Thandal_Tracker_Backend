@@ -4,6 +4,7 @@ const transporter = nodemailer.createTransport({
     host:"smtp.gmail.com",
     port:587,
     secure:false,
+    family: 4,
     auth:{
         user:process.env.EMAIL,
         pass:process.env.EMAIL_PASSWORD
@@ -19,14 +20,21 @@ transporter.verify((err, success) => {
   }
 });
 const sendMail = async(to,subject,text)=>{
+  try{
     console.log(process.env.EMAIL)
     console.log(process.env.EMAIL_PASSWORD)
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
         from:process.env.EMAIL,
         to,
         subject,
         text
     })
+     console.log("✅ Email sent:", info.messageId);
+
+     return info;
+  }catch(err){
+    console.log("❌ Email sending failed:", err);
+  }
 }
 
 module.exports=sendMail;
