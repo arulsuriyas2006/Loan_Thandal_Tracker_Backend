@@ -89,4 +89,4 @@ FinFamily Team`
     }catch(err){
         console.log(err)
     }
-})
+},{timezone:"Asia/Kolkata"})
