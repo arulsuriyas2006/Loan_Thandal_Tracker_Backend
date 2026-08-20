@@ -96,7 +96,7 @@ const getAllLoan = async(req,res)=>{
 const getInstallments = async(req,res)=>{
     try{
     console.log("getinstallments")
-     const installments = await installmentModel.find({loanId:req.params.loanId});
+     const installments = await installmentModel.find({loanId:req.params.loanId}).sort({dueDate:1});
      console.log(installments);
      res.status(200).json({installments})
     }catch(err){
