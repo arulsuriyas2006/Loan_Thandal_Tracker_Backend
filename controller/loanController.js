@@ -376,7 +376,7 @@ const getPaidHistory =async(req,res)=>{
     try{
         const authuser = req.user
         console.log("history")
-       const history = await installmentModel.find({paid:true,userID:authuser}).populate("loanId")
+       const history = await installmentModel.find({paid:true,userID:authuser}).sort({paidDate:-1}).populate("loanId")
        res.status(200).json({message:"get paid amount details",history})
     }catch(err){
       res.status(500).json(err);
