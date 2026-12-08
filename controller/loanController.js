@@ -160,6 +160,63 @@ FinFamily Team`
     }
 }
 
+const markAllPaid =async(req,res)=>{
+    console.log("Backend");
+    try{
+     const userID = req.user;
+     console.log(userID);
+     const {loanId} = req.params;
+     console.log(loanId);
+     const currentLoan = await loan.findOne({_id:loanId,userID});
+     console.log(currentLoan);
+     if(!currentLoan){
+        return res.status(404).json({message:"Loan not found"});
+     }
+     const unpaidInstallments = await installmentModel.find({loanId,userID,paid:false});
+     if(unpaidInstallments.length===0){
+        return res.status(400).json({message:"All installments are already paid"});
+     }
+     const paidDate =req.body.paidDate ? new Date(req.body.paidDate):new Date();
+     if(isNaN(paidDate.getTime())){
+        return res.status(400).json({message:"invalid payement date"});
+        }
+     await installmentModel.updateMany(
+        {
+            loanId,
+            userID,
+            paid:false
+        },
+        {
+            $set:{
+                paid:true,
+                paidDate
+            }
+        }
+    )
+    const allInstallments = await installmentModel.find({
+        loanId,
+        userID
+    })
+    const paidInstallments = allInstallments.filter(item=>item.paid);
+    const pendingInstallments = allInstallments.filter(item=>!item.paid); 
+    const paidAmount =paidInstallments.reduce((sum,item)=> sum+item.installmentamount,0);
+    const unpaidAmount =pendingInstallments.reduce((sum,item)=> sum+item.installmentamount,0);
+    const updateLoan = await loan.findByIdAndUpdate(loanId,
+        {
+            paidAmount,
+            unpaidAmount,
+            paidCount:paidInstallments.length,
+            unpaidCount:pendingInstallments.length
+        },
+    {new:true}
+    )
+    return res.status(200).json({message:"all installments marked as paid",updateLoan,installments:allInstallments});
+    }catch(err){
+     console.log("Mark all paid error:",err);
+     return res.status(500).json({message:"Unable to update installments"})
+    }
+}
+
 const getLoanById =async(req,res)=>{
     try{
         console.log("loanbyid")
@@ -403,4 +460,7 @@ const getCalendarInstallments = async(req,res)=>{
         res.status(500).json(err);
     }
 }
-module.exports = {addLoan,getAllLoan,getLoanById,updateLoan,deleteLoan,getInstallments,markPaid,getPaidHistory,getUpcomingpayments,getCalendarInstallments}
+
+
+
+module.exports = {addLoan,getAllLoan,getLoanById,updateLoan,deleteLoan,getInstallments,markPaid,getPaidHistory,getUpcomingpayments,getCalendarInstallments,markAllPaid}
